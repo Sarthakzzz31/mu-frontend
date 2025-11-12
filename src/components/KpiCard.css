@@ -1,0 +1,48 @@
+.kpi-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 1.2rem 1.4rem;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
+  display: grid;
+  gap: 0.5rem;
+}
+
+.kpi-label {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.kpi-value {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.kpi-subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.accent-info {
+  border-top: 3px solid #1d4ed8;
+}
+
+.accent-success {
+  border-top: 3px solid #16a34a;
+}
+
+.accent-warning {
+  border-top: 3px solid #f59e0b;
+}
+
+.accent-neutral {
+  border-top: 3px solid #64748b;
+}
+
+

@@ -1,0 +1,38 @@
+.data-table-card {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.responsive-table {
+  min-width: 720px;
+}
+
+.actions-header,
+.actions-cell {
+  width: 160px;
+  text-align: right;
+}
+
+.actions-group {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: rgba(0, 33, 71, 0.08);
+  color: var(--color-primary);
+  text-transform: capitalize;
+}
+
+.empty-cell {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--color-text-muted);
+}
+
+

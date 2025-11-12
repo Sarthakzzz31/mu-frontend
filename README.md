@@ -1,70 +1,198 @@
-# Getting Started with Create React App
+# EDIMS Frontend - Exam Department Inventory Management System
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+React-based frontend prototype for the Exam Department Inventory Management System. This prototype uses `localStorage` for data persistence and can be easily connected to the backend API.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **Dashboard**: KPIs, quick actions, and recent activity
+- **Master Data Management**: Items, Vendors, Departments, Users
+- **Entry Management**: Purchase Orders, Challans (Goods Receipt), Bills, Issues
+- **Ledgers & Reports**: Item Ledger, Vendor Ledger, Stock Reports
+- **Audit Log**: Complete audit trail of all actions
+- **Role-based Access**: Admin and Staff roles with different permissions
+- **Responsive Design**: Mobile-friendly interface
 
-### `npm start`
+## Tech Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- React 18+ (JavaScript/JSX, no TypeScript)
+- React Router v6
+- React Context API
+- Plain CSS with theme variables
+- localStorage for data persistence (prototype mode)
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Getting Started
 
-### `npm test`
+### Prerequisites
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- Node.js 16+ and npm
 
-### `npm run build`
+### Installation
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+npm install
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Running the Application
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```bash
+npm start
+```
 
-### `npm run eject`
+The app will open at `http://localhost:3000`
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### Default Login Credentials
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+- **Admin**: `admin@edims.test` / `admin123`
+- **Staff**: `staff@edims.test` / `staff123`
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Project Structure
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```
+src/
+  api/
+    storage.js          # localStorage adapter (swap for API client)
+  components/
+    layout/            # AppLayout, SidebarNav, TopBar
+    DataTable.jsx      # Reusable data table
+    Modal.jsx          # Modal dialog
+    KpiCard.jsx        # Dashboard KPI cards
+    QuickAction.jsx    # Quick action buttons
+  context/
+    AuthContext.js     # Authentication state
+  hooks/
+    useStorageCollection.js  # Hook for CRUD operations
+  pages/
+    DashboardPage.jsx
+    LoginPage.jsx
+    master/            # Master data pages
+    entries/           # Entry pages
+    LedgersPage.jsx
+    AuditLogPage.jsx
+  seed/
+    seedData.js        # Initial seed data
+  styles/
+    theme.css          # Theme variables and utilities
+  utils/
+    audit.js           # Audit logging
+    billing.js         # Bill calculations
+    constants.js       # Constants
+    csv.js             # CSV export
+    format.js          # Formatting utilities
+    purchaseOrders.js  # PO utilities
+    stock.js           # Stock calculations
+    stockMovements.js  # Stock movement utilities
+```
 
-## Learn More
+## Connecting to Backend API
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+The frontend uses a storage adapter pattern. To connect to the backend:
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+1. **Create API Client** (`src/api/apiClient.js`):
 
-### Code Splitting
+```javascript
+const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+async function request(endpoint, options = {}) {
+  const token = localStorage.getItem('authToken');
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(token && { Authorization: `Bearer ${token}` }),
+    ...options.headers,
+  };
 
-### Analyzing the Bundle Size
+  const response = await fetch(`${API_BASE}${endpoint}`, {
+    ...options,
+    headers,
+  });
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error || 'Request failed');
+  }
 
-### Making a Progressive Web App
+  return response.json();
+}
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+export async function list(model, filters = {}) {
+  const params = new URLSearchParams(filters);
+  return request(`/${model}?${params}`);
+}
 
-### Advanced Configuration
+export async function get(model, id) {
+  return request(`/${model}/${id}`);
+}
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+export async function create(model, payload) {
+  return request(`/${model}`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
 
-### Deployment
+export async function update(model, id, payload) {
+  return request(`/${model}/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+export async function remove(model, id) {
+  return request(`/${model}/${id}`, {
+    method: 'DELETE',
+  });
+}
+```
 
-### `npm run build` fails to minify
+2. **Update AuthContext** to use API for login:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+```javascript
+// In AuthContext.js, replace storage-based login with:
+const response = await fetch('http://localhost:3001/auth/login', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ email, password }),
+});
+const data = await response.json();
+localStorage.setItem('authToken', data.token);
+```
+
+3. **Replace storage imports** in components:
+
+```javascript
+// Change from:
+import * as storage from '../api/storage';
+
+// To:
+import * as storage from '../api/apiClient';
+```
+
+4. **Update API endpoints** to match backend routes:
+   - Items: `/api/items`
+   - Vendors: `/api/vendors`
+   - Purchase Orders: `/api/pos`
+   - Challans: `/api/challans`
+   - Bills: `/api/bills`
+   - Issues: `/api/issues`
+   - Stock: `/api/stock`
+   - Ledgers: `/api/ledgers/items/:id`, `/api/ledgers/vendors/:id`
+   - Audit: `/api/audit`
+
+## Developer Tools
+
+- **Reset Data**: Use the developer toggle in the dashboard to reset seeded data
+- **Console Warnings**: Check console for reminders about replacing storage adapter
+
+## Building for Production
+
+```bash
+npm run build
+```
+
+Output will be in the `build/` directory.
+
+## Notes
+
+- All data is stored in browser localStorage
+- Session persists across page refreshes
+- Seed data is loaded on first run
+- The storage adapter pattern allows easy swap to API calls
